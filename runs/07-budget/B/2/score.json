@@ -1,0 +1,48 @@
+{
+  "task": "07-budget",
+  "size": "medium",
+  "arm": "B",
+  "run": 2,
+  "wall_seconds": 84.85281799999939,
+  "exit_code": 0,
+  "model": "gemini-helium-high",
+  "usage": {
+    "input_tokens": 63770,
+    "output_tokens": 14584,
+    "thinking_tokens": 3314,
+    "cache_read_tokens": 311733,
+    "total_tokens": 78354
+  },
+  "response_chars": 2272,
+  "skill_activated": false,
+  "passed": 4,
+  "total": 5,
+  "console_errors": 2,
+  "accessibility_violations": 0,
+  "loc": 759,
+  "files": 3,
+  "checks": [
+    {
+      "name": "behaviour",
+      "pass": true
+    },
+    {
+      "name": "layout-375",
+      "pass": true
+    },
+    {
+      "name": "layout-1280",
+      "pass": true
+    },
+    {
+      "name": "accessibility",
+      "pass": true
+    },
+    {
+      "name": "console",
+      "pass": false,
+      "error": "expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   \"Access to XMLHttpRequest at 'file:///C:/Users/Aayus/lean-web-benchmark/runs/07-budget/B/2/styles.css' from origin 'null' has been blocked "
+    }
+  ],
+  "evaluation_error": null
+}

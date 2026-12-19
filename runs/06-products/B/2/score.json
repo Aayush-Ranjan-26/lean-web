@@ -1,0 +1,48 @@
+{
+  "task": "06-products",
+  "size": "medium",
+  "arm": "B",
+  "run": 2,
+  "wall_seconds": 77.10307099999773,
+  "exit_code": 0,
+  "model": "gemini-helium-high",
+  "usage": {
+    "input_tokens": 62014,
+    "output_tokens": 11621,
+    "thinking_tokens": 3385,
+    "cache_read_tokens": 300790,
+    "total_tokens": 73635
+  },
+  "response_chars": 2111,
+  "skill_activated": false,
+  "passed": 4,
+  "total": 5,
+  "console_errors": 2,
+  "accessibility_violations": 0,
+  "loc": 487,
+  "files": 3,
+  "checks": [
+    {
+      "name": "behaviour",
+      "pass": true
+    },
+    {
+      "name": "layout-375",
+      "pass": true
+    },
+    {
+      "name": "layout-1280",
+      "pass": true
+    },
+    {
+      "name": "accessibility",
+      "pass": true
+    },
+    {
+      "name": "console",
+      "pass": false,
+      "error": "expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   \"Access to XMLHttpRequest at 'file:///C:/Users/Aayus/lean-web-benchmark/runs/06-products/B/2/styles.css' from origin 'null' has been blocke"
+    }
+  ],
+  "evaluation_error": null
+}

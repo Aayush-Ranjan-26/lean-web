@@ -1,0 +1,49 @@
+{
+  "task": "09-portfolio",
+  "size": "large",
+  "arm": "B",
+  "run": 2,
+  "wall_seconds": 103.85541099999682,
+  "exit_code": 0,
+  "model": "gemini-helium-high",
+  "usage": {
+    "input_tokens": 68588,
+    "output_tokens": 20220,
+    "thinking_tokens": 4701,
+    "cache_read_tokens": 395078,
+    "total_tokens": 88808
+  },
+  "response_chars": 4238,
+  "skill_activated": false,
+  "passed": 3,
+  "total": 5,
+  "console_errors": 2,
+  "accessibility_violations": 0,
+  "loc": 1033,
+  "files": 5,
+  "checks": [
+    {
+      "name": "behaviour",
+      "pass": false,
+      "error": "locator.click: Error: strict mode violation: getByRole('link', { name: 'Projects', exact: true }) resolved to 2 elements:\n    1) <a class=\"nav-link\" href=\"projects.html\">Projects</a> aka getByRole('navigation', { name: 'Primary' }).getByRole('link', "
+    },
+    {
+      "name": "layout-375",
+      "pass": true
+    },
+    {
+      "name": "layout-1280",
+      "pass": true
+    },
+    {
+      "name": "accessibility",
+      "pass": true
+    },
+    {
+      "name": "console",
+      "pass": false,
+      "error": "expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   \"Access to XMLHttpRequest at 'file:///C:/Users/Aayus/lean-web-benchmark/runs/09-portfolio/B/2/styles.css' from origin 'null' has been block"
+    }
+  ],
+  "evaluation_error": null
+}

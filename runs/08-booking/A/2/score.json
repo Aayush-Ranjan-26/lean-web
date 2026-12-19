@@ -1,0 +1,49 @@
+{
+  "task": "08-booking",
+  "size": "medium",
+  "arm": "A",
+  "run": 2,
+  "wall_seconds": 91.64275899999484,
+  "exit_code": 0,
+  "model": "gemini-helium-high",
+  "usage": {
+    "input_tokens": 71017,
+    "output_tokens": 11964,
+    "thinking_tokens": 3817,
+    "cache_read_tokens": 564630,
+    "total_tokens": 82981
+  },
+  "response_chars": 2316,
+  "skill_activated": true,
+  "passed": 3,
+  "total": 5,
+  "console_errors": 2,
+  "accessibility_violations": 0,
+  "loc": 230,
+  "files": 3,
+  "checks": [
+    {
+      "name": "behaviour",
+      "pass": false,
+      "error": "expect(locator).toBeVisible() failed\n\nLocator:  getByText('09:00').first()\nExpected: visible\nReceived: hidden\nTimeout:  1500ms\n\nCall log:\n  - Expect \"toBeVisible\" getByText('09:00').first() with timeout 1500ms\n  - waiting for getByText('09:00').first"
+    },
+    {
+      "name": "layout-375",
+      "pass": true
+    },
+    {
+      "name": "layout-1280",
+      "pass": true
+    },
+    {
+      "name": "accessibility",
+      "pass": true
+    },
+    {
+      "name": "console",
+      "pass": false,
+      "error": "expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   \"Access to XMLHttpRequest at 'file:///C:/Users/Aayus/lean-web-benchmark/runs/08-booking/A/2/styles.css' from origin 'null' has been blocked"
+    }
+  ],
+  "evaluation_error": null
+}
