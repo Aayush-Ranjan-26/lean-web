@@ -15,17 +15,16 @@
   },
   "response_chars": 2362,
   "skill_activated": false,
-  "passed": 2,
+  "passed": 4,
   "total": 5,
-  "console_errors": 2,
+  "console_errors": 0,
   "accessibility_violations": 1,
   "loc": 598,
   "files": 3,
   "checks": [
     {
       "name": "behaviour",
-      "pass": false,
-      "error": "expect(locator).toBeVisible() failed\n\nLocator:  getByText('09:00').first()\nExpected: visible\nReceived: hidden\nTimeout:  1500ms\n\nCall log:\n  - Expect \"toBeVisible\" getByText('09:00').first() with timeout 1500ms\n  - waiting for getByText('09:00').first"
+      "pass": true
     },
     {
       "name": "layout-375",
@@ -42,8 +41,7 @@
     },
     {
       "name": "console",
-      "pass": false,
-      "error": "expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   \"Access to XMLHttpRequest at 'file:///C:/Users/Aayus/lean-web-benchmark/runs/08-booking/B/1/styles.css' from origin 'null' has been blocked"
+      "pass": true
     }
   ],
   "evaluation_error": null

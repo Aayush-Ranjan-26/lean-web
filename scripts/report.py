@@ -80,5 +80,8 @@ lines+=['','## Method','','Ten briefs cover four small, four medium and two larg
 '## Charts','']
 for k in metrics:
     if (root/'charts'/f'{k}.png').exists(): lines.append(f'![{labels[k]}](charts/{k}.png)')
+lines+=['','## Correction','','The original 30% vs 0% pass-rate claim was invalid. The file:// harness caused stylesheet loading errors in the console check. The checker now serves sites over local HTTP, checks the visible booking confirmation, and permits multiple portfolio navigation links. No agents were rerun.','',
+'The supplied Linux re-score reported 29/30 for each arm. The Windows Chromium re-score reports 30/30 for lean-web and 29/30 for baseline. The only difference from the supplied CSV is 02-counter A run 1, which passes the 375px layout check here. Treat pass rates as comparable within this small sample. Code size was lower with the skill on all ten tasks. Token and time wins were inconsistent, so consistent savings are not established.','',
+'See [the supplied reference](tests/reference-corrected.csv) and [the screenshot comparison](demo/README.md).']
 (root/'README.md').write_text('\n'.join(lines)+'\n',encoding='utf8')
 print('Reported',len(rows),'runs')

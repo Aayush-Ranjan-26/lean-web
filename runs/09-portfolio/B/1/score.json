@@ -15,17 +15,16 @@
   },
   "response_chars": 3424,
   "skill_activated": false,
-  "passed": 3,
+  "passed": 5,
   "total": 5,
-  "console_errors": 4,
+  "console_errors": 0,
   "accessibility_violations": 0,
   "loc": 1358,
   "files": 6,
   "checks": [
     {
       "name": "behaviour",
-      "pass": false,
-      "error": "locator.click: Error: strict mode violation: getByRole('link', { name: 'Projects', exact: true }) resolved to 2 elements:\n    1) <a class=\"nav-link\" href=\"projects.html\">Projects</a> aka getByRole('navigation', { name: 'Primary' }).getByRole('link', "
+      "pass": true
     },
     {
       "name": "layout-375",
@@ -41,8 +40,7 @@
     },
     {
       "name": "console",
-      "pass": false,
-      "error": "expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 6\n\n- Array []\n+ Array [\n+   \"Access to XMLHttpRequest at 'file:///C:/Users/Aayus/lean-web-benchmark/runs/09-portfolio/B/1/tokens.css' from origin 'null' has been block"
+      "pass": true
     }
   ],
   "evaluation_error": null

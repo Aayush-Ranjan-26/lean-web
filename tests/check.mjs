@@ -3,15 +3,29 @@ import { expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
+import http from 'node:http';
+import fs from 'node:fs';
+// Fix: serve the site over http instead of file://, so axe-core can read stylesheets without CORS errors.
+const TYPES={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'};
 const [task, folder] = process.argv.slice(2);
-const browser = await chromium.launch();
+const root = path.resolve(process.argv[3]);
+const server = http.createServer((req,res)=>{
+  const rel = decodeURIComponent(new URL(req.url,'http://x').pathname).replace(/^\/+/, '') || 'index.html';
+  // Browsers ask for /favicon.ico on http pages; the file:// original never did, so don't count it.
+  if (rel === 'favicon.ico') { res.writeHead(204); return res.end(); }
+  const file = path.resolve(root, rel);
+  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200,{'content-type':TYPES[path.extname(file)]||'application/octet-stream'}); fs.createReadStream(file).pipe(res);
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const browser = await chromium.launch(process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {});
 const context = await browser.newContext();
 const page = await context.newPage();
 page.setDefaultTimeout(1500);
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-const url = pathToFileURL(path.resolve(folder, 'index.html')).href;
+const url = `http://127.0.0.1:${server.address().port}/index.html`;
 const go = () => page.goto(url);
 const button = name => page.getByRole('button', { name, exact: true });
 const field = name => page.getByLabel(name, { exact: true });
@@ -34,8 +48,8 @@ const behaviours = [
  async()=>{await click('Send'); await visibleText(''); await fill('Name','Ada'); await fill('Email','bad'); await fill('Message','Hello there friend'); await click('Send'); await expect(field('Email')).toHaveValue('bad'); await fill('Email','ada@example.com'); await click('Send'); await visibleText('Message sent'); await expect(field('Name')).toHaveValue('');},
  async()=>{await expect(page.locator('.product')).toHaveCount(3); await field('Category').selectOption({label:'Accessories'}); await expect(page.locator('.product')).toHaveCount(2); await click('Sort price'); await expect(page.locator('.product').first()).toContainText('Travel Mug');},
  async()=>{await click('Add expense'); await visibleText('Invalid'); await fill('Item','Lunch'); await fill('Amount','12'); await click('Add expense'); await expect(id('total')).toHaveText('$12.00'); await id('expenses').getByRole('button',{name:'Remove'}).click(); await expect(id('total')).toHaveText('$0.00');},
- async()=>{await click('Book'); await visibleText('Invalid'); await fill('Name','Ada'); await field('Slot').selectOption({label:'09:00'}); await click('Book'); await visibleText('Ada'); await visibleText('09:00'); const opt=field('Slot').locator('option',{hasText:'09:00'}); if (!(await opt.count())) return; await expect(opt).toBeDisabled();},
- async()=>{await page.getByRole('link',{name:'Projects',exact:true}).click(); await expect(page.getByRole('heading',{name:'Projects',exact:true})).toBeVisible(); await fill('Search','atlas'); await visibleText('Atlas'); await fill('Search','zzzz'); await visibleText('No matches'); await page.getByRole('link',{name:'About',exact:true}).click(); await expect(page.getByRole('heading',{name:'About',exact:true})).toBeVisible();},
+ async()=>{await click('Book'); await visibleText('Invalid'); await fill('Name','Ada'); await field('Slot').selectOption({label:'09:00'}); await click('Book'); await visibleText('Ada'); /* fix: the first '09:00' match is a hidden <option>; look for a visible one */ await expect(page.getByText('09:00',{exact:false}).filter({visible:true}).first()).toBeVisible({timeout:1500}); const opt=field('Slot').locator('option',{hasText:'09:00'}); if (!(await opt.count())) return; await expect(opt).toBeDisabled();},
+ async()=>{/* fix: a page may have more than one 'Projects' link; the brief doesn't forbid it */ await page.getByRole('link',{name:'Projects',exact:true}).first().click(); await expect(page.getByRole('heading',{name:'Projects',exact:true})).toBeVisible(); await fill('Search','atlas'); await visibleText('Atlas'); await fill('Search','zzzz'); await visibleText('No matches'); /* fix: a page may have more than one 'About' link; the brief doesn't forbid it */ await page.getByRole('link',{name:'About',exact:true}).first().click(); await expect(page.getByRole('heading',{name:'About',exact:true})).toBeVisible();},
  async()=>{await click('Add task'); await visibleText('Invalid'); await fill('Task','Read'); await click('Add task'); await id('tasks').getByRole('checkbox').check(); await page.reload(); await click('Completed'); await expect(id('tasks')).toContainText('Read'); await click('Active'); await expect(id('tasks')).not.toContainText('Read'); await click('All'); await id('tasks').getByRole('button',{name:'Delete'}).click(); await expect(id('tasks')).not.toContainText('Read');}
 ];
 await test('behaviour', behaviours[index]);
@@ -49,4 +63,5 @@ await test('accessibility', async()=>{ const r=await new AxeBuilder({page}).anal
 await test('console', async()=>{expect(errors).toEqual([]);});
 console.log(JSON.stringify({checks,consoleErrors:errors.length,accessibilityViolations:violations}));
 await browser.close();
+server.close();
 

@@ -7,7 +7,7 @@ Completed 60 of 60 runs. Results below use three runs per arm per task when avai
 | Total tokens | 69,813.50 | 75,298.00 | 4 / 6 / 0 |
 | Lines of code | 307.00 | 564.50 | 10 / 0 / 0 |
 | Wall time (seconds) | 86.10 | 89.71 | 3 / 7 / 0 |
-| Full-suite pass rate | 0.30 | 0.00 | 5 / 0 / 5 |
+| Full-suite pass rate | 1.00 | 0.97 | 1 / 0 / 9 |
 
 Skill losses by metric
 - Total tokens: 6 task losses.
@@ -19,26 +19,26 @@ Skill losses by metric
 
 | Task | Arm | Tokens | LOC | Seconds | Pass rate |
 |---|---|---:|---:|---:|---:|
-| 01-theme | A | 69,122.00 | 264.00 | 90.83 | 0.67 |
-| 01-theme | B | 91,849.00 | 960.00 | 124.78 | 0.00 |
-| 02-counter | A | 64,432.00 | 148.00 | 70.03 | 0.67 |
-| 02-counter | B | 55,374.00 | 268.00 | 57.64 | 0.00 |
-| 03-faq | A | 69,505.00 | 269.00 | 81.38 | 0.33 |
-| 03-faq | B | 63,541.00 | 347.00 | 61.74 | 0.00 |
+| 01-theme | A | 69,122.00 | 264.00 | 90.83 | 1.00 |
+| 01-theme | B | 91,849.00 | 960.00 | 124.78 | 1.00 |
+| 02-counter | A | 64,432.00 | 148.00 | 70.03 | 1.00 |
+| 02-counter | B | 55,374.00 | 268.00 | 57.64 | 1.00 |
+| 03-faq | A | 69,505.00 | 269.00 | 81.38 | 1.00 |
+| 03-faq | B | 63,541.00 | 347.00 | 61.74 | 1.00 |
 | 04-converter | A | 65,332.00 | 215.00 | 67.96 | 1.00 |
-| 04-converter | B | 61,639.00 | 366.00 | 67.31 | 0.00 |
-| 05-contact | A | 84,852.00 | 350.00 | 118.77 | 0.00 |
-| 05-contact | B | 97,511.00 | 821.00 | 119.60 | 0.00 |
-| 06-products | A | 70,122.00 | 306.00 | 78.20 | 0.00 |
-| 06-products | B | 73,635.00 | 487.00 | 77.10 | 0.00 |
-| 07-budget | A | 67,238.00 | 407.00 | 73.86 | 0.33 |
-| 07-budget | B | 76,961.00 | 642.00 | 84.85 | 0.00 |
-| 08-booking | A | 82,981.00 | 308.00 | 104.87 | 0.00 |
-| 08-booking | B | 73,609.00 | 463.00 | 94.57 | 0.00 |
-| 09-portfolio | A | 89,632.00 | 466.00 | 117.25 | 0.00 |
-| 09-portfolio | B | 88,808.00 | 1,033.00 | 103.86 | 0.00 |
-| 10-todo | A | 94,983.00 | 594.00 | 115.11 | 0.00 |
-| 10-todo | B | 88,892.00 | 750.00 | 114.12 | 0.00 |
+| 04-converter | B | 61,639.00 | 366.00 | 67.31 | 1.00 |
+| 05-contact | A | 84,852.00 | 350.00 | 118.77 | 1.00 |
+| 05-contact | B | 97,511.00 | 821.00 | 119.60 | 1.00 |
+| 06-products | A | 70,122.00 | 306.00 | 78.20 | 1.00 |
+| 06-products | B | 73,635.00 | 487.00 | 77.10 | 1.00 |
+| 07-budget | A | 67,238.00 | 407.00 | 73.86 | 1.00 |
+| 07-budget | B | 76,961.00 | 642.00 | 84.85 | 1.00 |
+| 08-booking | A | 82,981.00 | 308.00 | 104.87 | 1.00 |
+| 08-booking | B | 73,609.00 | 463.00 | 94.57 | 0.67 |
+| 09-portfolio | A | 89,632.00 | 466.00 | 117.25 | 1.00 |
+| 09-portfolio | B | 88,808.00 | 1,033.00 | 103.86 | 1.00 |
+| 10-todo | A | 94,983.00 | 594.00 | 115.11 | 1.00 |
+| 10-todo | B | 88,892.00 | 750.00 | 114.12 | 1.00 |
 
 ## Method
 
@@ -68,3 +68,11 @@ bash scripts/run_benchmark.sh
 ![Lines of code](charts/loc.png)
 ![Wall time (seconds)](charts/wall_seconds.png)
 ![Full-suite pass rate](charts/pass_rate.png)
+
+## Correction
+
+The original 30% vs 0% pass-rate claim was invalid. The file:// harness caused stylesheet loading errors in the console check. The checker now serves sites over local HTTP, checks the visible booking confirmation, and permits multiple portfolio navigation links. No agents were rerun.
+
+The supplied Linux re-score reported 29/30 for each arm. The Windows Chromium re-score reports 30/30 for lean-web and 29/30 for baseline. The only difference from the supplied CSV is 02-counter A run 1, which passes the 375px layout check here. Treat pass rates as comparable within this small sample. Code size was lower with the skill on all ten tasks. Token and time wins were inconsistent, so consistent savings are not established.
+
+See [the supplied reference](tests/reference-corrected.csv) and [the screenshot comparison](demo/README.md).

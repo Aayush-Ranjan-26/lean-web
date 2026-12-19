@@ -15,9 +15,9 @@
   },
   "response_chars": 2802,
   "skill_activated": true,
-  "passed": 4,
+  "passed": 5,
   "total": 5,
-  "console_errors": 2,
+  "console_errors": 0,
   "accessibility_violations": 0,
   "loc": 415,
   "files": 3,
@@ -40,8 +40,7 @@
     },
     {
       "name": "console",
-      "pass": false,
-      "error": "expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   \"Access to XMLHttpRequest at 'file:///C:/Users/Aayus/lean-web-benchmark/runs/07-budget/A/3/styles.css' from origin 'null' has been blocked "
+      "pass": true
     }
   ],
   "evaluation_error": null
