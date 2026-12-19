@@ -1,9 +1,11 @@
 # lean-web
 
-An Agent Skill that helps AI coding agents build, fix and extend websites with less code and verified results.
+**Verified web building for AI coding agents.** lean-web makes the agent prove a site works before handing it over. It checks behaviour in a real browser, zero console errors, a 375px mobile layout and accessibility, using the minimum code.
 
-- **Everyday users** get a guided flow in plain words: a short spec, examples and a working site.
-- **Developers** get a terse Expert mode: no questions unless needed, short reports, fewer wasted tokens.
+- **For non-developers and indie builders:** a safe Guided mode in plain words. It confirms a short spec with examples, refuses to build risky features (logins, payments) alone, and never deploys without approval.
+- **For developers:** a terse Expert mode with the same verification and no extra questions.
+
+General "write less code" skills such as Ponytail cover any kind of coding. lean-web focuses on the web: the browser, DOM and mobile checks are what it adds.
 
 `SKILL.md` is written for the AI and kept as short as possible. This README is the human guide.
 
@@ -62,21 +64,31 @@ Small agents are used only when they save context. On hosts without subagents, t
 - **Asks before risky changes** in existing projects: deleting files, changing shared behaviour, adding dependencies, or changing build, deploy or database setup.
 - **Never deploys** without the user's approval.
 
-## Install
+## Install (one command)
 
-Copy `SKILL.md` into a folder named `lean-web`, then copy that folder into your agent's skills directory:
+Run from your project folder. 
 
-| Agent | Location |
-|---|---|
-| Claude Code | `~/.claude/skills/lean-web/` |
-| Gemini CLI | `~/.gemini/skills/lean-web/` or `.gemini/skills/lean-web/` in a project |
-| Antigravity CLI | `.agents/skills/lean-web/` in a project, or `~/.gemini/antigravity-cli/skills/lean-web/` |
+**Codex, Cursor, Gemini CLI, Antigravity CLI** (all read `.agents/skills/`):
+```bash
+mkdir -p .agents/skills/lean-web && curl -fsSL https://raw.githubusercontent.com/Aayush-Ranjan-26/lean-web/main/SKILL.md -o .agents/skills/lean-web/SKILL.md
+```
 
-The skill may not switch on by itself. For reliable use, name it in your request: "Use the lean-web skill to …".
+**Claude Code:**
+```bash
+mkdir -p .claude/skills/lean-web && curl -fsSL https://raw.githubusercontent.com/Aayush-Ranjan-26/lean-web/main/SKILL.md -o .claude/skills/lean-web/SKILL.md
+```
+
+To install for all your projects, use the user-level folder instead: `~/.claude/skills/` for Claude Code, `~/.cursor/skills/` for Cursor, `~/.agents/skills/` for Codex, `~/.gemini/skills/` for Gemini CLI.
+
+Skill discovery can vary by version. If Cursor does not detect the shared folder, try `.cursor/skills/lean-web/`.
+
+Restart the agent, then name the skill in your request for reliable use: "Use the lean-web skill to …". In Codex you can also type `$lean-web`.
+
+**Tools without skill support:** copy `AGENTS.md` into your project root. It is a two-line pointer that tells the agent to read `SKILL.md` only for web tasks, so it doesn't add the full instructions to every request.
 
 ## Benchmark
 
-Tested on 10 website tasks (4 small, 4 medium, 2 large), with 3 runs per task with and without the skill, using Antigravity CLI and Gemini. Full data and method: [benchmark method and results](BENCHMARK.md).
+Tested on 10 website tasks (4 small, 4 medium, 2 large), with 3 runs per task with and without the skill, using Antigravity CLI and Gemini. Full data and method: [benchmark results and method](BENCHMARK.md).
 
 | Metric | With lean-web | Without | Result |
 |---|---:|---:|---|
@@ -84,8 +96,13 @@ Tested on 10 website tasks (4 small, 4 medium, 2 large), with 3 runs per task wi
 | Tests passed | 30/30 | 29/30 | Same quality (within noise) |
 | Total tokens (median) | 69,814 | 75,298 | 7% less, inconsistent across tasks |
 | Time (median) | 86 s | 90 s | 4% less, inconsistent across tasks |
+| Zero console errors | 30/30 | 30/30 | Same |
+| Mobile layout (375px) | 30/30 | 30/30 | Same |
+| Accessibility (axe) | 30/30 | 29/30 | Same within noise |
 
 **Main finding:** about half the code with the same results. Token and time savings are not established.
+
+These tasks gave full specs to an agent running without supervision, so both versions passed the browser checks. lean-web's main purpose is protecting beginners who give vague requests. That needs a separate Guided-mode benchmark, which hasn't been run yet.
 
 That benchmark tested an earlier, longer version of `SKILL.md`. The current version has the same rules in about 38% fewer words. This shortens the instructions the agent reads; it is not a measured per-task saving.
 
@@ -95,7 +112,3 @@ That benchmark tested an earlier, longer version of `SKILL.md`. The current vers
 - Guided mode is untested, because automated runs can't answer questions.
 - Only static websites were benchmarked.
 - Automated accessibility checks find only some issues.
-
-## Updated skill smoke test
-
-One Antigravity CLI 1.6.1 run with Gemini Helium High built a quantity counter. It passed all five browser checks, with zero console errors and zero axe violations. This single run does not establish comparative savings.
