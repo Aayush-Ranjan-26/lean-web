@@ -81,5 +81,5 @@ lines+=['','## Method','','Ten briefs cover four small, four medium and two larg
 '## Charts','']
 for k in metrics:
     if (root/'charts'/f'{k}.png').exists(): lines.append(f'![{labels[k]}](charts/{k}.png)')
-(root/'README.md').write_text('\n'.join(lines)+'\n',encoding='utf8')
+(root/'BENCHMARK.md').write_text('\n'.join(lines)+'\n',encoding='utf8')
 print('Reported',len(rows),'runs')

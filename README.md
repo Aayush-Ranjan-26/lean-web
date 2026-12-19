@@ -1,70 +1,101 @@
-# Lean-web benchmark
+# lean-web
 
-Completed 60 of 60 runs. Results below use three runs per arm per task when available. Overall token, LOC and time values are medians of task medians. Overall pass rate is the fraction of runs passing the full suite. The sample is small.
+An Agent Skill that helps AI coding agents build, fix and extend websites with less code and verified results.
 
-| Metric | Lean-web | Baseline | Skill wins / losses / ties |
-|---|---:|---:|---:|
-| Total tokens | 69,814 | 75,298 | 4 / 6 / 0 |
-| Lines of code | 307 | 565 | 10 / 0 / 0 |
-| Wall time (seconds) | 86 | 90 | 3 / 7 / 0 |
-| Full-suite pass rate | 1.00 | 0.97 | 1 / 0 / 9 |
+- **Everyday users** get a guided flow in plain words: a short spec, examples and a working site.
+- **Developers** get a terse Expert mode: no questions unless needed, short reports, fewer wasted tokens.
 
-Skill losses by metric
-- Total tokens: 6 task losses.
-- Lines of code: 0 task losses.
-- Wall time (seconds): 7 task losses.
-- Full-suite pass rate: 0 task losses.
+`SKILL.md` is written for the AI and kept as short as possible. This README is the human guide.
 
-## Per task
+## How it works
 
-| Task | Arm | Tokens | LOC | Seconds | Pass rate |
-|---|---|---:|---:|---:|---:|
-| 01-theme | A | 69,122 | 264 | 91 | 1.00 |
-| 01-theme | B | 91,849 | 960 | 125 | 1.00 |
-| 02-counter | A | 64,432 | 148 | 70 | 1.00 |
-| 02-counter | B | 55,374 | 268 | 58 | 1.00 |
-| 03-faq | A | 69,505 | 269 | 81 | 1.00 |
-| 03-faq | B | 63,541 | 347 | 62 | 1.00 |
-| 04-converter | A | 65,332 | 215 | 68 | 1.00 |
-| 04-converter | B | 61,639 | 366 | 67 | 1.00 |
-| 05-contact | A | 84,852 | 350 | 119 | 1.00 |
-| 05-contact | B | 97,511 | 821 | 120 | 1.00 |
-| 06-products | A | 70,122 | 306 | 78 | 1.00 |
-| 06-products | B | 73,635 | 487 | 77 | 1.00 |
-| 07-budget | A | 67,238 | 407 | 74 | 1.00 |
-| 07-budget | B | 76,961 | 642 | 85 | 1.00 |
-| 08-booking | A | 82,981 | 308 | 105 | 1.00 |
-| 08-booking | B | 73,609 | 463 | 95 | 0.67 |
-| 09-portfolio | A | 89,632 | 466 | 117 | 1.00 |
-| 09-portfolio | B | 88,808 | 1,033 | 104 | 1.00 |
-| 10-todo | A | 94,983 | 594 | 115 | 1.00 |
-| 10-todo | B | 88,892 | 750 | 114 | 1.00 |
+```mermaid
+flowchart TD
+    R[Request] --> B[Main brain<br/>mode · size · spec · plan]
+    B --> S[S: small change<br/>inline, no agents]
+    B --> M[M: few files<br/>short plan]
+    B --> L[L: large or risky<br/>plan + approval]
+    M -. heavy reading only .-> SC[Scout<br/>finds files]
+    L -.-> SC
+    SC --> W
+    S --> W[Main brain builds<br/>the only writer]
+    M --> W
+    L --> W
+    W --> C[Checker<br/>tests + browser checks]
+    W -. L tasks .-> RV[Reviewer<br/>fresh eyes on the diff]
+    C --> P{Pass?}
+    RV --> P
+    P -- yes --> H[Hand over<br/>user approves any deploy]
+    P -- no --> F[Fix, max 2 rounds<br/>then re-plan once or stop and report]
+```
 
-## Method
+| Part | What it does |
+|---|---|
+| **Main brain** | Picks the mode, sizes the task, plans and writes all code. Only one writer, so there are no conflicting edits. |
+| **Scout** | Read-only. Finds relevant files when a task would otherwise read 5+ files. |
+| **Checker** | Runs tests and browser checks against the acceptance checks. Never edits. |
+| **Reviewer** | Used on large tasks. Sees only the changes, the checks and the spec, so its review is independent. |
 
-Ten briefs cover four small, four medium and two large website tasks. The benchmark began on 2026-12-19. Both arms use agy 1.6.1 with gemini-helium-high, JSON output, no shared server and auto-approved tool actions. Arm A receives the skill and Arm B does not. Order alternates by task and repetition. Browser checks cover behaviour, two widths, console errors and axe violations. Empty-page proof is in probes/empty-proof.jsonl.
+Small agents are used only when they save context. On hosts without subagents, the same steps run inline.
 
-Full-suite pass rate counts runs passing all checks with exit code zero. Lower tokens, LOC and time are treated as wins. Higher pass rate is better. Token output is total minus input when the CLI omits an output count, including reasoning. LOC counts source lines excluding tests, lock files and dependencies. Skill activation is a response-text heuristic and can misclassify. Windows user directory names in saved replies are anonymized.
+## Modes
+
+| | Guided (default) | Expert |
+|---|---|---|
+| Switches on | By default | File paths, code, technical terms, or "expert"/"terse" |
+| Questions | Up to 3, then a confirmed spec | Only if a wrong guess would mean a rebuild |
+| Report | How to use it, limits, next step | Files changed · checks · risk |
+
+## Task sizes
+
+| Size | Example | What happens |
+|---|---|---|
+| S | Change a button colour | Built and checked inline. No plan. |
+| M | Add a contact form | Short plan, then build and check. |
+| L | Multi-page site, logins, payments | Written plan, approval, staged build, independent review. |
+
+## Rules it always keeps
+
+- **Least code first:** is it needed? → already in the project? → a built-in browser feature? → an installed package? → only then new code.
+- **Never cut:** input validation, safe text output, no secrets in code, accessibility, a mobile layout (375px), and error handling that prevents data loss.
+- **Evidence, not claims:** the user's examples become acceptance checks. Code that hasn't run is never called verified.
+- **Asks before risky changes** in existing projects: deleting files, changing shared behaviour, adding dependencies, or changing build, deploy or database setup.
+- **Never deploys** without the user's approval.
+
+## Install
+
+Copy `SKILL.md` into a folder named `lean-web`, then copy that folder into your agent's skills directory:
+
+| Agent | Location |
+|---|---|
+| Claude Code | `~/.claude/skills/lean-web/` |
+| Gemini CLI | `~/.gemini/skills/lean-web/` or `.gemini/skills/lean-web/` in a project |
+| Antigravity CLI | `.agents/skills/lean-web/` in a project, or `~/.gemini/antigravity-cli/skills/lean-web/` |
+
+The skill may not switch on by itself. For reliable use, name it in your request: "Use the lean-web skill to …".
+
+## Benchmark
+
+Tested on 10 website tasks (4 small, 4 medium, 2 large), with 3 runs per task with and without the skill, using Antigravity CLI and Gemini. Full data and method: [benchmark method and results](BENCHMARK.md).
+
+| Metric | With lean-web | Without | Result |
+|---|---:|---:|---|
+| Lines of code (median) | 307 | 565 | **46% less, on all 10 tasks** |
+| Tests passed | 30/30 | 29/30 | Same quality (within noise) |
+| Total tokens (median) | 69,814 | 75,298 | 7% less, inconsistent across tasks |
+| Time (median) | 86 s | 90 s | 4% less, inconsistent across tasks |
+
+**Main finding:** about half the code with the same results. Token and time savings are not established.
+
+That benchmark tested an earlier, longer version of `SKILL.md`. The current version has the same rules in about 38% fewer words. This shortens the instructions the agent reads; it is not a measured per-task saving.
 
 ## Limitations
 
-The sample is small. Guided mode was not tested because headless runs cannot answer questions. Model selection is requested via the CLI flag. CLI usage includes its own context overhead. Automated accessibility checks cover only detectable issues. Missing usage is recorded as not measured. Tasks use a common static-site stack.
+- Small sample: 10 tasks, 3 runs each, one model.
+- Guided mode is untested, because automated runs can't answer questions.
+- Only static websites were benchmarked.
+- Automated accessibility checks find only some issues.
 
-## Rerun
+## Updated skill smoke test
 
-From the repository root, install Node.js, Python with matplotlib, and agy 1.6.1, then run the commands below. Place agy.exe in tools/ first. Authenticate interactively if required. Existing scored runs are skipped. Use a fresh copy without runs to repeat the experiment.
-
-~~~bash
-npm ci
-export PLAYWRIGHT_BROWSERS_PATH="$PWD/browsers"
-npx playwright install chromium
-python -m pip install matplotlib
-bash scripts/run_benchmark.sh
-~~~
-
-## Charts
-
-![Total tokens](charts/total_tokens.png)
-![Lines of code](charts/loc.png)
-![Wall time (seconds)](charts/wall_seconds.png)
-![Full-suite pass rate](charts/pass_rate.png)
+One Antigravity CLI 1.6.1 run with Gemini Helium High built a quantity counter. It passed all five browser checks, with zero console errors and zero axe violations. This single run does not establish comparative savings.
