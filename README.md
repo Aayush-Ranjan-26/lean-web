@@ -1,5 +1,7 @@
 # lean-web
 
+![lean-web — verified web building](assets/lean-web-banner.svg)
+
 **Verified web building for AI coding agents.** lean-web makes the agent prove a site works before handing it over. It checks behaviour in a real browser, zero console errors, a 375px mobile layout and accessibility, using the minimum code.
 
 - **For non-developers and indie builders:** a safe Guided mode in plain words. It confirms a short spec with examples, refuses to build risky features (logins, payments) alone, and never deploys without approval.
