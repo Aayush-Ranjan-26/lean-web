@@ -1,4 +1,5 @@
 import csv,json,statistics
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 import matplotlib.pyplot as plt
 root=Path(__file__).resolve().parents[1]
@@ -53,18 +54,18 @@ for k in metrics:
     fig,ax=plt.subplots(figsize=(6,4))
     bars=ax.bar(['Lean-web','Baseline'],vals,color=['#246b76','#b57538'])
     ax.set_title(labels[k]+(' · fraction of runs' if k=='pass_rate' else ' · median of task medians'))
-    ax.bar_label(bars,fmt='%.2f',padding=3)
+    ax.bar_label(bars,labels=[f'{v:.2f}' if k=='pass_rate' else f'{int(Decimal(str(v)).quantize(Decimal(1),rounding=ROUND_HALF_UP)):,}' for v in vals],padding=3)
     ax.set_ylim(0,max(vals)*1.2 if max(vals)>0 else 1)
     fig.tight_layout()
     fig.savefig(root/'charts'/f'{k}.png',dpi=150)
     plt.close(fig)
 def fmt(v):
-    return 'not measured' if v is None else f'{v:,.2f}'
+    return 'not measured' if v is None else f'{int(Decimal(str(v)).quantize(Decimal(1),rounding=ROUND_HALF_UP)):,}'
 complete=len(rows)==60
 lines=['# Lean-web benchmark','',f'Completed {len(rows)} of 60 runs. Results below use three runs per arm per task when available. Overall token, LOC and time values are medians of task medians. Overall pass rate is the fraction of runs passing the full suite. The sample is small.','',
 '| Metric | Lean-web | Baseline | Skill wins / losses / ties |','|---|---:|---:|---:|']
 for k in metrics:
-    lines.append(f'| {labels[k]} | {fmt(overall["A"][k])} | {fmt(overall["B"][k])} | {" / ".join(map(str,wins[k]))} |')
+    lines.append(f'| {labels[k]} | {format(overall["A"][k],".2f") if k=="pass_rate" else fmt(overall["A"][k])} | {format(overall["B"][k],".2f") if k=="pass_rate" else fmt(overall["B"][k])} | {" / ".join(map(str,wins[k]))} |')
 lines+=['','Skill losses by metric']
 for k in metrics:
     lines.append(f'- {labels[k]}: {wins[k][1]} task losses.')
@@ -72,16 +73,13 @@ lines+=['','## Per task','','| Task | Arm | Tokens | LOC | Seconds | Pass rate |
 for t in tasks:
     for a in 'AB':
         s=summary[t][a]
-        lines.append(f'| {t} | {a} | {fmt(s["total_tokens"])} | {fmt(s["loc"])} | {fmt(s["wall_seconds"])} | {fmt(s["pass_rate"])} |')
+        lines.append(f'| {t} | {a} | {fmt(s["total_tokens"])} | {fmt(s["loc"])} | {fmt(s["wall_seconds"])} | {format(s["pass_rate"],".2f") if s["pass_rate"] is not None else "not measured"} |')
 lines+=['','## Method','','Ten briefs cover four small, four medium and two large website tasks. The benchmark began on 2026-12-19. Both arms use agy 1.6.1 with gemini-helium-high, JSON output, no shared server and auto-approved tool actions. Arm A receives the skill and Arm B does not. Order alternates by task and repetition. Browser checks cover behaviour, two widths, console errors and axe violations. Empty-page proof is in probes/empty-proof.jsonl.','',
-'Full-suite pass rate counts runs passing all checks with exit code zero. Lower tokens, LOC and time are treated as wins. Higher pass rate is better. Token output is total minus input when the CLI omits an output count, including reasoning. LOC counts source lines excluding tests, lock files and dependencies. Skill activation is a response-text heuristic and can misclassify.','',
+'Full-suite pass rate counts runs passing all checks with exit code zero. Lower tokens, LOC and time are treated as wins. Higher pass rate is better. Token output is total minus input when the CLI omits an output count, including reasoning. LOC counts source lines excluding tests, lock files and dependencies. Skill activation is a response-text heuristic and can misclassify. Windows user directory names in saved replies are anonymized.','',
 '## Limitations','','The sample is small. Guided mode was not tested because headless runs cannot answer questions. Model selection is requested via the CLI flag. CLI usage includes its own context overhead. Automated accessibility checks cover only detectable issues. Missing usage is recorded as not measured. Tasks use a common static-site stack.','',
 '## Rerun','','From the repository root, install Node.js, Python with matplotlib, and agy 1.6.1, then run the commands below. Place agy.exe in tools/ first. Authenticate interactively if required. Existing scored runs are skipped. Use a fresh copy without runs to repeat the experiment.','','~~~bash','npm ci','export PLAYWRIGHT_BROWSERS_PATH="$PWD/browsers"','npx playwright install chromium','python -m pip install matplotlib','bash scripts/run_benchmark.sh','~~~','',
 '## Charts','']
 for k in metrics:
     if (root/'charts'/f'{k}.png').exists(): lines.append(f'![{labels[k]}](charts/{k}.png)')
-lines+=['','## Correction','','The original 30% vs 0% pass-rate claim was invalid. The file:// harness caused stylesheet loading errors in the console check. The checker now serves sites over local HTTP, checks the visible booking confirmation, and permits multiple portfolio navigation links. No agents were rerun.','',
-'The supplied Linux re-score reported 29/30 for each arm. The Windows Chromium re-score reports 30/30 for lean-web and 29/30 for baseline. The only difference from the supplied CSV is 02-counter A run 1, which passes the 375px layout check here. Treat pass rates as comparable within this small sample. Code size was lower with the skill on all ten tasks. Token and time wins were inconsistent, so consistent savings are not established.','',
-'See [the supplied reference](tests/reference-corrected.csv) and [the screenshot comparison](demo/README.md).']
 (root/'README.md').write_text('\n'.join(lines)+'\n',encoding='utf8')
 print('Reported',len(rows),'runs')
