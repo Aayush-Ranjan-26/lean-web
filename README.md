@@ -86,6 +86,20 @@ Restart the agent, then name the skill in your request for reliable use: "Use th
 
 **Tools without skill support:** copy `AGENTS.md` into your project root. It is a two-line pointer that tells the agent to read `SKILL.md` only for web tasks, so it doesn't add the full instructions to every request.
 
+### Installation verification
+
+Both Bash installation commands downloaded the published skill successfully in Git Bash. The downloaded files matched.
+
+| Agent | Verification |
+|---|---|
+| Antigravity CLI | Skill activated and produced a working counter page. |
+| Codex | Download verified. Model requests were rejected in the local environment. |
+| Cursor | Download verified. Agent discovery remains untested. |
+| Gemini CLI | Download verified. CLI unavailable in the test environment. |
+| Claude Code | Download verified. API connection refused during the agent test. |
+
+These results cover project-level installation. User-level installation remains untested.
+
 ## Benchmark
 
 Tested on 10 website tasks (4 small, 4 medium, 2 large), with 3 runs per task with and without the skill, using Antigravity CLI and Gemini. Full data and method: [benchmark results and method](BENCHMARK.md).
