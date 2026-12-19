@@ -104,7 +104,7 @@ These results cover project-level installation. User-level installation remains 
 
 ## Benchmark
 
-Tested on 10 website tasks (4 small, 4 medium, 2 large), with 3 runs per task with and without the skill, using Antigravity CLI and Gemini. Full data and method: [benchmark results and method](BENCHMARK.md).
+Tested on 10 website tasks (4 small, 4 medium, 2 large), with 3 runs per task with and without the skill, using Antigravity CLI and Gemini. Full data and method: [benchmark results and method](https://github.com/Aayush-Ranjan-26/lean-web-benchmark).
 
 | Metric | With lean-web | Without | Result |
 |---|---:|---:|---|

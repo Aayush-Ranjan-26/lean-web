@@ -1,1 +1,0 @@
-{"name":"lean-web-benchmark","private":true,"type":"module","dependencies":{"@playwright/test":"latest","@axe-core/playwright":"latest"}}
